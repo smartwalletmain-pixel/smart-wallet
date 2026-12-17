@@ -8,24 +8,34 @@
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch --experimental-strip-types src/server.ts",
-    "build": "tsc",
+    "build": "prisma generate && tsc",
+    "db:check": "node --env-file-if-exists=.env dist/db-check.js",
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
     "start": "node dist/server.js",
     "test": "vitest run"
   },
+  "overrides": { "@prisma/config": { "effect": "3.22.6" } },
   "dependencies": {
-    "express": "5.3.0",
-    "helmet": "9.0.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "cors": "2.8.6",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
     "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "pg": "8.23.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "typescript": "7.0.2",
-    "@types/node": "26.6.12",
-    "vitest": "5.1.2",
-    "supertest": "7.3.2",
-    "@types/express": "5.0.6",
     "@types/cors": "2.8.19",
-    "@types/supertest": "7.2.1"
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.12",
+    "@types/supertest": "7.2.1",
+    "prisma": "7.10.1",
+    "supertest": "7.3.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }
