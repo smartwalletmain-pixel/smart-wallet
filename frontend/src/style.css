@@ -1,0 +1,9 @@
+body {background:#082c29;color:#f4fff6;font:1rem system-ui}
+main {width:min(90%, 60rem);margin:auto}
+header {display:flex;align-items:center;justify-content:space-between;padding:2rem 0;border-bottom:1px solid #40736a}
+b {font-size:clamp(1rem,4vw,1.6rem)}
+section {margin:18vh 0}
+p {color:#a0e7c2;letter-spacing:.16em;font-size:.8rem}
+h1 {font-size:clamp(2rem,7vw,5rem);letter-spacing:-.05em;margin:.2em 0}
+span,small {color:#c3dcd4}
+button {display:block;background:#beff89;color:#082c29;border:none;border-radius:3rem;padding:1rem 1.5rem;font:inherit;font-weight:600;margin-top:2rem;cursor:pointer}

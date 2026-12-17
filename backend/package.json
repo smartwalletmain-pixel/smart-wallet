@@ -1,0 +1,31 @@
+{
+  "name": "smart-wallet-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch --experimental-strip-types src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "helmet": "9.0.0",
+    "cors": "2.8.6",
+    "express-rate-limit": "8.7.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "@types/node": "26.6.12",
+    "vitest": "5.1.2",
+    "supertest": "7.3.2",
+    "@types/express": "5.0.6",
+    "@types/cors": "2.8.19",
+    "@types/supertest": "7.2.1"
+  }
+}
