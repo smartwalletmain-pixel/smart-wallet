@@ -5,7 +5,8 @@ import { rateLimit } from 'express-rate-limit'
 
 export const app = express()
 app.use(helmet())
-app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }))
+const frontend = process.env.FRONTEND_ORIGIN || 'http://localhost:5173'
+app.use(cors({ origin: [frontend] }))
 app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'smart-wallet' }))
 app.use(rateLimit({ windowMs: 60000, limit: 120 }))
 app.use(express.json({ limit: '100kb' }))
