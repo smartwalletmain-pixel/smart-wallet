@@ -1,7 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
-  moduleFormat = "esm"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
   importFileExtension = "ts"
 }
 
@@ -9,4 +9,255 @@ datasource db {
   provider = "postgresql"
 }
 
-// Los modelos funcionales se definirán en EP02.
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+  DISABLED
+}
+
+enum WalletStatus {
+  ACTIVE
+  BLOCKED
+  CLOSED
+}
+
+enum BatchStatus {
+  SUCCESS
+  FAILED
+}
+
+enum TxType {
+  WELCOME
+  FUNDING
+  WITHDRAWAL
+  TRANSFER
+}
+
+enum TxStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  REVERSED
+}
+
+enum Direction {
+  CREDIT
+  DEBIT
+}
+
+enum MailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model Currency {
+  code                          String        @id @db.Char(3)
+  name                          String
+  symbol                        String
+  via_Country_currency_code     Country[]     @relation("Country_currency_code")
+  via_Wallet_currency_code      Wallet[]      @relation("Wallet_currency_code")
+  via_Rate_base_code            Rate[]        @relation("Rate_base_code")
+  via_Rate_quote_code           Rate[]        @relation("Rate_quote_code")
+  via_Transaction_currency_code Transaction[] @relation("Transaction_currency_code")
+  via_Transaction_fee_currency  Transaction[] @relation("Transaction_fee_currency")
+
+  @@map("currencies")
+}
+
+model Country {
+  code                  String   @id @db.Char(2)
+  name                  String
+  currency_code         String   @db.Char(3)
+  rel_currency_code     Currency @relation("Country_currency_code", fields: [currency_code], references: [code], onDelete: Restrict, onUpdate: Restrict)
+  via_User_country_code User[]   @relation("User_country_code")
+
+  @@map("countries")
+}
+
+model User {
+  id                           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  first_name                   String
+  last_name                    String
+  email                        String        @unique
+  password_hash                String
+  country_code                 String        @db.Char(2)
+  document_type                String
+  document_number              String
+  email_verified               Boolean       @default(false)
+  status                       UserStatus
+  created_at                   DateTime      @default(now()) @db.Timestamptz(3)
+  updated_at                   DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+  last_login_at                DateTime?     @db.Timestamptz(3)
+  rel_country_code             Country       @relation("User_country_code", fields: [country_code], references: [code], onDelete: Restrict, onUpdate: Restrict)
+  via_Session_user_id          Session[]     @relation("Session_user_id")
+  via_Wallet_user_id           Wallet[]      @relation("Wallet_user_id")
+  via_Transaction_initiated_by Transaction[] @relation("Transaction_initiated_by")
+  via_EmailLog_user_id         EmailLog[]    @relation("EmailLog_user_id")
+
+  @@unique([country_code, document_type, document_number])
+  @@map("users")
+}
+
+model Session {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String    @db.Uuid
+  token_hash  String    @unique
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+  expires_at  DateTime  @db.Timestamptz(3)
+  revoked_at  DateTime? @db.Timestamptz(3)
+  rel_user_id User      @relation("Session_user_id", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([user_id, expires_at])
+  @@map("sessions")
+}
+
+model Wallet {
+  id                                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                            String       @db.Uuid
+  currency_code                      String       @db.Char(3)
+  alias                              String       @unique
+  cvu                                String       @unique
+  balance                            Decimal      @default(0) @db.Decimal(20, 2)
+  status                             WalletStatus
+  created_at                         DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at                         DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+  rel_user_id                        User         @relation("Wallet_user_id", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rel_currency_code                  Currency     @relation("Wallet_currency_code", fields: [currency_code], references: [code], onDelete: Restrict, onUpdate: Restrict)
+  via_Transfer_source_wallet_id      Transfer[]   @relation("Transfer_source_wallet_id")
+  via_Transfer_destination_wallet_id Transfer[]   @relation("Transfer_destination_wallet_id")
+  via_Movement_wallet_id             Movement[]   @relation("Movement_wallet_id")
+
+  @@unique([user_id, currency_code])
+  @@map("wallets")
+}
+
+model Provider {
+  id                    String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                  String  @unique
+  website               String
+  priority              Int     @unique
+  via_Batch_provider_id Batch[] @relation("Batch_provider_id")
+
+  @@map("exchange_rate_providers")
+}
+
+model Batch {
+  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider_id       String      @db.Uuid
+  requested_at      DateTime    @default(now()) @db.Timestamptz(3)
+  status            BatchStatus
+  error_code        String?
+  rel_provider_id   Provider    @relation("Batch_provider_id", fields: [provider_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  via_Rate_batch_id Rate[]      @relation("Rate_batch_id")
+
+  @@index([provider_id, requested_at])
+  @@map("exchange_rate_batches")
+}
+
+model Rate {
+  id                               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  batch_id                         String        @db.Uuid
+  base_code                        String        @db.Char(3)
+  quote_code                       String        @db.Char(3)
+  rate                             Decimal       @db.Decimal(28, 12)
+  quoted_at                        DateTime      @db.Timestamptz(3)
+  rel_batch_id                     Batch         @relation("Rate_batch_id", fields: [batch_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rel_base_code                    Currency      @relation("Rate_base_code", fields: [base_code], references: [code], onDelete: Restrict, onUpdate: Restrict)
+  rel_quote_code                   Currency      @relation("Rate_quote_code", fields: [quote_code], references: [code], onDelete: Restrict, onUpdate: Restrict)
+  via_Transaction_exchange_rate_id Transaction[] @relation("Transaction_exchange_rate_id")
+
+  @@unique([batch_id, base_code, quote_code])
+  @@index([base_code, quote_code, quoted_at])
+  @@map("exchange_rates")
+}
+
+model Transaction {
+  id                          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  initiated_by                String     @db.Uuid
+  type                        TxType
+  status                      TxStatus
+  currency_code               String     @db.Char(3)
+  amount                      Decimal    @db.Decimal(20, 2)
+  fee                         Decimal    @default(0) @db.Decimal(20, 2)
+  fee_currency                String     @db.Char(3)
+  total_amount                Decimal    @db.Decimal(20, 2)
+  exchange_rate_id            String?    @db.Uuid
+  reference_usd               Decimal?   @db.Decimal(20, 2)
+  description                 String?
+  idempotency_key             String
+  request_hash                String
+  created_at                  DateTime   @default(now()) @db.Timestamptz(3)
+  completed_at                DateTime?  @db.Timestamptz(3)
+  failure_reason              String?
+  rel_initiated_by            User       @relation("Transaction_initiated_by", fields: [initiated_by], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rel_currency_code           Currency   @relation("Transaction_currency_code", fields: [currency_code], references: [code], onDelete: Restrict, onUpdate: Restrict)
+  rel_fee_currency            Currency   @relation("Transaction_fee_currency", fields: [fee_currency], references: [code], onDelete: Restrict, onUpdate: Restrict)
+  rel_exchange_rate_id        Rate?      @relation("Transaction_exchange_rate_id", fields: [exchange_rate_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  via_Transfer_transaction_id Transfer?  @relation("Transfer_transaction_id")
+  via_Movement_transaction_id Movement[] @relation("Movement_transaction_id")
+  via_EmailLog_transaction_id EmailLog[] @relation("EmailLog_transaction_id")
+
+  @@unique([initiated_by, idempotency_key])
+  @@map("transactions")
+}
+
+model Transfer {
+  transaction_id            String      @id @db.Uuid
+  source_wallet_id          String      @db.Uuid
+  destination_wallet_id     String?     @db.Uuid
+  external_demo             Boolean     @default(false)
+  sender_first_name         String
+  sender_last_name          String
+  sender_cvu                String
+  sender_alias              String
+  sender_bank               String
+  recipient_first_name      String
+  recipient_last_name       String
+  recipient_account         String
+  recipient_alias           String?
+  recipient_bank            String
+  rel_transaction_id        Transaction @relation("Transfer_transaction_id", fields: [transaction_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rel_source_wallet_id      Wallet      @relation("Transfer_source_wallet_id", fields: [source_wallet_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rel_destination_wallet_id Wallet?     @relation("Transfer_destination_wallet_id", fields: [destination_wallet_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("transfers")
+}
+
+model Movement {
+  id                 String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  transaction_id     String      @db.Uuid
+  wallet_id          String      @db.Uuid
+  direction          Direction
+  amount             Decimal     @db.Decimal(20, 2)
+  balance_before     Decimal     @db.Decimal(20, 2)
+  balance_after      Decimal     @db.Decimal(20, 2)
+  created_at         DateTime    @default(now()) @db.Timestamptz(3)
+  rel_transaction_id Transaction @relation("Movement_transaction_id", fields: [transaction_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rel_wallet_id      Wallet      @relation("Movement_wallet_id", fields: [wallet_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([transaction_id, wallet_id])
+  @@index([wallet_id, created_at, id])
+  @@map("movements")
+}
+
+model EmailLog {
+  id                  String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id             String       @db.Uuid
+  transaction_id      String?      @db.Uuid
+  event               String
+  recipient           String
+  dedup_key           String       @unique
+  status              MailStatus
+  attempts            Int          @default(0)
+  next_retry_at       DateTime?    @db.Timestamptz(3)
+  provider_message_id String?
+  error_code          String?
+  created_at          DateTime     @default(now()) @db.Timestamptz(3)
+  sent_at             DateTime?    @db.Timestamptz(3)
+  rel_user_id         User         @relation("EmailLog_user_id", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rel_transaction_id  Transaction? @relation("EmailLog_transaction_id", fields: [transaction_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([status, next_retry_at])
+  @@map("email_logs")
+}
