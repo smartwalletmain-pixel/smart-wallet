@@ -5,6 +5,8 @@ Proyecto académico con saldos y operaciones simulados. Esta primera versión in
 
 ## Desarrollo local
 
+Ver [arquitectura del MVP](docs/arquitectura.md) y [contrato OpenAPI](docs/openapi.json). Las rutas de negocio están en diseño.
+
 Usar Node.js 24 LTS o 26 y npm. Desde la raíz, abrir dos terminales.
 
 En la primera, iniciar la API.
