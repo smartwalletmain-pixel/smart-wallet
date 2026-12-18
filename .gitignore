@@ -39,6 +39,8 @@ build/Release
 
 # Dependency directories
 node_modules/
+/frontend/test-results/
+/frontend/playwright-report/
 /backend/src/generated/prisma/
 jspm_packages/
 
