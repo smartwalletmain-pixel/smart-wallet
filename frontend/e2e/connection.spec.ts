@@ -20,7 +20,7 @@ test('conexión, caída y recuperación de Express sin recargar la página', asy
   const retry = page.getByRole('button', { name: /Verificar conexión/ })
   await start()
   try {
-    await page.goto('/')
+    await page.goto('/#estado')
     await expect(status).toHaveText('Servidor conectado')
     await stop()
     await retry.click()

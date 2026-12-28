@@ -16,8 +16,15 @@
     "start": "node dist/server.js",
     "test": "vitest run"
   },
-  "overrides": { "@prisma/config": { "effect": "3.22.6" } },
+  "overrides": {
+    "mysql2": "^3.24.7",
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
+  },
   "dependencies": {
+    "@aws-sdk/client-ses": "3.1197.0",
+    "@node-rs/argon2": "2.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "cors": "2.8.6",
@@ -29,6 +36,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.4.3",
+    "@electric-sql/pglite-socket": "0.1.3",
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
     "@types/node": "26.6.12",

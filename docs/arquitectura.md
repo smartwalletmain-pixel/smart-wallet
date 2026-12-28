@@ -2,7 +2,7 @@
 
 [TEC-EP02-01](https://trello.com/c/NJdFyGXF) · Sprint 1 · [Contrato OpenAPI 3.1](openapi.json)
 
-El despliegue actual permite comprobar la salud de la API con GET /health. El resto de las rutas son propuestas para implementar por tarjeta. Este documento no crea tablas ni ejecuta migraciones.
+GET /health y las rutas de [registro y verificación](registro.md) están implementadas en el código. El resto de las rutas son propuestas para implementar por tarjeta.
 
 ## Responsabilidades
 

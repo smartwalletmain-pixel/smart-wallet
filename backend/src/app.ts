@@ -1,15 +1,18 @@
 import express, { type ErrorRequestHandler } from 'express'
+import { registrationRoutes } from './modules/auth/registrationRoutes.ts'
 import helmet from 'helmet'
 import cors from 'cors'
 import { rateLimit } from 'express-rate-limit'
 
 export const app = express()
+if (process.env.RAILWAY_ENVIRONMENT) app.set('trust proxy', 1)
 app.use(helmet())
 const frontend = process.env.FRONTEND_ORIGIN || 'http://localhost:5173'
 app.use(cors({ origin: [frontend] }))
 app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'smart-wallet' }))
 app.use(rateLimit({ windowMs: 60000, limit: 120 }))
 app.use(express.json({ limit: '100kb' }))
+app.use('/api/v1/auth', registrationRoutes)
 app.use((_req, res) => res.status(404).json({ error: 'Ruta inexistente' }))
 
 const errors: ErrorRequestHandler = (err, _req, res, next) => {
