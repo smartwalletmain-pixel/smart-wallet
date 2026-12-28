@@ -2,7 +2,7 @@
 import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { App } from '../src/App'
+import { ServerStatus } from '../src/ServerStatus'
 
 const fetchMock = vi.fn()
 const host = document.createElement('div')
@@ -24,7 +24,7 @@ afterEach(() => {
 
 test('consulta la URL configurada y reconoce el servidor', async () => {
   fetchMock.mockResolvedValueOnce(healthy())
-  await act(async () => root.render(<App />))
+  await act(async () => root.render(<ServerStatus />))
   expect(fetchMock).toHaveBeenCalledWith('http://localhost:3000/health', expect.any(Object))
   expect(status()).toBe('Servidor conectado')
 })
@@ -37,7 +37,7 @@ test.each([
   ['estado degradado', async () => Response.json({ service: 'smart-wallet', status: 'error' })],
 ] as const)('permite reintentar tras %s', async (_, response) => {
   fetchMock.mockImplementationOnce(response).mockResolvedValueOnce(healthy())
-  await act(async () => root.render(<App />))
+  await act(async () => root.render(<ServerStatus />))
   expect(status()).toBe('Servidor sin conexión')
   await act(async () => host.querySelector('button')!.click())
   expect(status()).toBe('Servidor conectado')

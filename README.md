@@ -5,6 +5,8 @@ Proyecto académico con saldos y operaciones simulados. Esta primera versión in
 
 ## Desarrollo local
 
+La página principal contiene el registro de US-EP04-01. Para el estado del servidor usar /#estado. Ver [registro y verificación](docs/registro.md). Antes del primer arranque del backend, preparar la base local y ejecutar `npm run build` y `npm run db:deploy` desde backend.
+
 Ver [arquitectura del MVP](docs/arquitectura.md) y [contrato OpenAPI](docs/openapi.json). Las rutas de negocio están en diseño.
 
 Usar Node.js 24 LTS o 26 y npm. Desde la raíz, abrir dos terminales.

@@ -1,0 +1,15 @@
+import { sendVerification } from '../../integrations/email/sendVerification.ts'
+import { getDatabase } from '../../config/getDatabase.ts'
+
+export async function deliverCode(user: { id: string, email: string }, code: string, hash: string) {
+  try {
+    await sendVerification(user.email, code)
+    return true
+  } catch {
+    await getDatabase().user.updateMany({
+      where: { id: user.id, verification_hash: hash, status: 'PENDING' },
+      data: { verification_hash: null, verification_sent_at: null, verification_expires_at: null },
+    })
+    return false
+  }
+}
