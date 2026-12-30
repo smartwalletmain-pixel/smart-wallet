@@ -8,7 +8,7 @@ test('registro móvil, selección de moneda y verificación', async ({ page }) =
   })
   await page.route('**/api/v1/auth/verify-email', route =>
     route.fulfill({ json: { verified: true } }))
-  await page.goto('/')
+  await page.goto('/#registro')
   if (process.env.REGISTRATION_SCREENSHOT) await page.screenshot({ path: process.env.REGISTRATION_SCREENSHOT, fullPage: true })
   await expect(page.getByRole('heading')).toHaveText('Creá tu cuenta')
   await page.getByLabel('Nombre', {exact:true}).fill('Ivo')

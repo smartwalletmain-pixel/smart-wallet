@@ -1,4 +1,4 @@
-const base = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
+export const base = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
 
 export async function postAuth(path: string, payload: object) {
   const response = await fetch(base + '/api/v1/auth/' + path, {

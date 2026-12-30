@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket'
 import { verify } from '@node-rs/argon2'
+import { hashSecret } from '../src/modules/auth/hashSecret.ts'
 import request from 'supertest'
 import { app } from '../src/app.ts'
 import { getDatabase } from '../src/config/getDatabase.ts'
@@ -68,12 +69,42 @@ test('crea una cuenta, impide duplicados, protege la clave y activa una sola vez
 }, 15000)
 
 test('si falla el correo se puede reenviar y un código vencido no activa la cuenta', async () => {
-  mailbox.mockRejectedValueOnce(new Error('SES offline'))
+  const log = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  mailbox.mockRejectedValueOnce(new Error('Email address is not verified: demo@example.com'))
   const r = await post('register', { ...data, countryCode:'ES', email:'demo@example.com', documentNumber:'DEMO456' }).expect(201)
   const { id } = r.body
   expect(r.body).toMatchObject({ sent:false, currency:'EUR' })
+  expect(log).toHaveBeenCalledWith('verification_delivery_failed', 'IDENTITY_NOT_VERIFIED')
+  log.mockRestore()
   await post('resend-code', { id }).expect(200)
   await getDatabase().user.update({ where:{ id }, data:{ verification_expires_at:new Date(0) } })
   await post('verify-email', { id, code:mailbox.mock.calls.at(-1)![1] }).expect(422)
   expect((await getDatabase().user.findUniqueOrThrow({ where:{ id } })).status).toBe('PENDING')
+})
+
+test('login, identidad privada, vencimiento y revocación', async () => {
+  const input = { ...data, email: 'login@example.com', documentNumber: 'LOGIN123' }
+  const { id } = await getDatabase().user.create({ data: {
+    email: input.email, first_name: input.firstName, last_name: input.lastName,
+    password_hash: await hashSecret(input.password), status: 'PENDING', country_code: 'AR',
+    document_type: 'DEMO', document_number: input.documentNumber,
+  } })
+  const denied = { error: 'Campos incorrectos' }
+  await post('login', input).expect(401, denied)
+  await getDatabase().user.update({ where: { id }, data: { email_verified: true, status: 'ACTIVE' } })
+  await post('login', { ...input, password: 'otra' }).expect(401, denied)
+  await post('login', { ...input, email: 'unknown@example.com' }).expect(401, denied)
+  const me = (token: string) => request(app).get('/api/v1/auth/me').auth(token, { type: 'bearer' })
+  await request(app).get('/api/v1/auth/me').expect(401)
+  const { body: { token } } = await post('login', { ...input, email: ' LOGIN@example.com ' }).expect(200)
+  await me(token + 'x').expect(401)
+  await me(token).expect(200, { id, first_name: 'Ivo', email: input.email })
+  await request(app).post('/api/v1/auth/logout').auth(token, { type: 'bearer' }).expect(204)
+  await me(token).expect(401)
+  const second = await post('login', input).expect(200)
+  await getDatabase().session.updateMany({
+    where: { user_id: id, revoked_at: null },
+    data: { created_at: new Date(Date.now() - 7200000), expires_at: new Date(Date.now() - 3600000) },
+  })
+  await me(second.body.token).expect(401)
 })

@@ -11,7 +11,7 @@ import { savePending, storageKey, type PendingRegistration } from './savePending
 export function RegistrationPage() {
   const [pending, setPending] = useState<PendingRegistration | null>(() => JSON.parse(sessionStorage.getItem(storageKey) || 'null'))
   const [verified, setVerified] = useState(false)
-  const [resume, setResume] = useState(false)
+  const [resume, setResume] = useState(location.hash === '#retomar')
   function remember(value: PendingRegistration) {
     savePending(value)
     setPending(value)
@@ -20,7 +20,7 @@ export function RegistrationPage() {
     <WalletLogo />
     {!pending ? <>
       {resume ? <ResumeRegistrationForm onResume={remember} /> : <RegistrationForm onCreated={remember} />}
-      <Button variant="link" onClick={() => setResume(!resume)}>{resume ? 'Volver al registro' : 'Ya tengo un código'}</Button>
+      <Button variant="link" onClick={() => setResume(!resume)}>{resume ? 'Volver al registro' : 'Retomar registro'}</Button>
     </> : verified ? <div role="status">
       <h1>¡Cuenta verificada!</h1>
       <p>Tu correo está confirmado. Tu moneda principal es {pending.currency}.</p>
@@ -33,5 +33,6 @@ export function RegistrationPage() {
       setPending(null)
       setResume(false)
     }}>Volver al registro</Button>}
+    <Button variant={verified ? 'primary' : 'link'} onClick={() => { location.hash = 'login' }}>Iniciar sesión</Button>
   </section></main>
 }
