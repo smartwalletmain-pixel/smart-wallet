@@ -1,4 +1,5 @@
 import { verify } from '@node-rs/argon2'
+import { ensurePrimary } from '../wallets/ensurePrimary.ts'
 import { getDatabase } from '../../config/getDatabase.ts'
 
 export async function verifyEmail(id: string, code: string) {
@@ -12,10 +13,14 @@ export async function verifyEmail(id: string, code: string) {
     data: { verification_attempts: { increment: 1 } },
   })
   if (!attempt.count || !await verify(user.verification_hash, code)) return false
-  const result = await db.user.updateMany({
-    where: { ...where, verification_expires_at: { gt: new Date() } },
-    data: { email_verified: true, status: 'ACTIVE', verification_hash: null,
-      verification_expires_at: null, verification_sent_at: null, verification_attempts: 0 },
+  return db.$transaction(async tx => {
+    const result = await tx.user.updateMany({
+      where: { ...where, verification_expires_at: { gt: new Date() } },
+      data: { email_verified: true, status: 'ACTIVE', verification_hash: null,
+        verification_expires_at: null, verification_sent_at: null, verification_attempts: 0 },
+    })
+    if (!result.count) return false
+    await ensurePrimary(tx, id)
+    return true
   })
-  return result.count === 1
 }

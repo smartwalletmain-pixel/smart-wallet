@@ -1,0 +1,29 @@
+.auth.account { background: #f2f4fc; align-items: start; padding: 0 }
+.account .authBox { width: min(100%, 920px); background: transparent; padding: 24px 18px }
+.account h2 { font-size: 18px; letter-spacing: -.03em; margin: 0 0 10px }
+.walletRow { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.wallets > .walletRow h2 { margin: 0 }
+.wallets > .walletRow .button { width: auto }
+.wallets p, .wallets small, .wallets dt { font-size: 13px; color: var(--muted) }
+.wallets small { display: block }
+.walletRail { display: flex; overflow-x: auto; gap: 14px; scroll-snap-type: x mandatory; padding: 3px 3px 12px; scrollbar-width: thin }
+.walletRail article, .walletAdd { flex: 0 0 min(290px, 92%); scroll-snap-align: start; padding: 17px; border-radius: 22px; border: 1px solid #e0e4f2; background: white }
+.walletRail article.chosen { background: var(--navy); color: white }
+.walletRail .chosen small { color: #cdcfee }
+.walletRail button { cursor: pointer; color: inherit; font: inherit; font-weight: 700 }
+.walletRail button:disabled { opacity: .55; cursor: default }
+.walletSummary { background: transparent; text-align: left; width: 100%; border: 0; padding: 0 }
+.walletSummary .walletRow { justify-content: start; margin-bottom: 20px; font-size: 15px }
+.walletSummary b { background: var(--violet); color: white; padding: 12px 9px; border-radius: 12px; font-size: 13px }
+.walletSummary strong { font-size: 26px; display: block; margin-bottom: 16px; overflow-wrap: anywhere }
+.walletRail .walletRow button { font-size: 12px; padding: 4px; min-height: 40px; border: 0; border-radius: 10px; background: #8087cc26; flex: auto }
+.walletRail .walletAdd { color: #5131db; border: 2px dashed #c2b6ff; background: #ebe8ff }
+.walletPanel { background: white; padding: 20px; margin: 12px 0; border-radius: 20px; overflow-wrap: anywhere }
+.walletPanel dd { margin: 0 0 12px; user-select: all; font-variant-numeric: tabular-nums }
+.movement { padding-top: 12px; border-top: 1px solid #eff0f6; font-size: 14px }
+.movement strong { color: #285e55 }
+.account .wallets + .button { margin-top: 12px }
+@media (max-width: 365px) {
+  .walletRail article { padding: 12px }
+  .walletRail .walletRow { gap: 4px }
+}

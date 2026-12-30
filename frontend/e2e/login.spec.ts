@@ -11,6 +11,19 @@ test('ingreso, sesión privada y salida desde el celular', async ({ page }) => {
     return route.fulfill({ json: { first_name: 'Ivo', email: 'ivo@example.com' } })
   })
   await page.route('**/api/v1/auth/logout', route => route.fulfill({ status: 204 }))
+  const wallets = [{ id: 'a', currency: 'ARS', name: 'Peso argentino', country: 'Argentina',
+    balance: '1000.00', alias: 'sw.ar.demo', cvu: '0000000000000000000001' }]
+  await page.route('**/api/v1/wallets', route => {
+    expect(route.request().headers().authorization).toBe('Bearer example')
+    if (route.request().method() === 'POST') {
+      expect(route.request().postDataJSON()).toEqual({ country: 'US', currency: 'USD' })
+      wallets.push({ id: 'b', currency: 'USD', name: 'Dólar estadounidense', country: 'Estados Unidos',
+        balance: '0.00', alias: 'sw.us.demo', cvu: '0000000000000000000002' })
+    }
+    return route.fulfill({ json: { wallets, available: wallets.length === 1 ?
+      [{ code: 'US', name: 'Estados Unidos', currency_code: 'USD' }] : [] } })
+  })
+  await page.route('**/wallets/*/movements', route => route.fulfill({ json: [] }))
   await page.goto('/')
   await page.getByLabel('Usuario').fill('ivo@example.com')
   const password = page.getByLabel('Contraseña', { exact: true })
@@ -20,8 +33,19 @@ test('ingreso, sesión privada y salida desde el celular', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('Campos incorrectos')
   await password.fill('Demo1234')
   await submit.click()
-  await expect(page.getByRole('heading')).toHaveText('¡Hola, Ivo!')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('¡Hola, Ivo!')
+  await expect(page.getByText('1.000,00')).toBeVisible()
+  await page.getByRole('button', { name: 'Datos', exact: true }).click()
+  await expect(page.getByText('sw.ar.demo')).toBeVisible()
+  await page.getByRole('button', { name: /Agregar/ }).click()
+  await page.getByRole('combobox', { name: 'País' }).selectOption('US')
+  await page.getByRole('combobox', { name: 'Moneda' }).selectOption('USD')
+  await page.getByRole('button', { name: 'Crear billetera' }).click()
+  await expect(page.getByText('Últimos movimientos · USD')).toBeVisible()
+  await expect(page.getByText('0,00', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.reload()
+  await expect(page.getByText('Dólar estadounidense')).toBeVisible()
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
   await expect(submit).toBeVisible()
   await page.reload()

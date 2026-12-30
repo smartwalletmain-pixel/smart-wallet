@@ -28,7 +28,8 @@ erDiagram
 
 ## Criterios de diseño
 
-- El país determina la primera billetera. La aplicación deberá crearla al registrarse y acreditar una única bienvenida de USD 1.000 o su equivalente. Para otras monedas se exige una cotización asociada. Si no hay tasa válida, no hay que inventar un valor.
+- Al verificar el correo o ingresar con una cuenta anterior, el país determina la primera billetera. Se acreditan una sola vez 1.000 unidades de su moneda mediante FUNDING y un movimiento de crédito simulado en la misma transacción. Las adicionales empiezan en cero. No se usa WELCOME, reservado para el supuesto de convertir desde USD.
+- El alias generado tiene formato sw.país.identificador y conserva el código de país de la billetera. Si se habilita su edición, migrar ese código a un campo independiente antes de modificar los alias.
 - Solo se precargan monedas y países. EUR es la asignación académica de los 27 países de la UE. Los proveedores y límites de fondeo quedan pendientes.
 - El saldo inicial técnico es cero. La bienvenida es un movimiento separado. Cada importe se expresa en la moneda de la transacción. La comisión vale cero por defecto y comparte moneda. El total es importe más comisión.
 - Cada envío guarda una instantánea de los datos de ambas partes. Un envío interno vincula dos billeteras de la misma moneda. Un destino externo solo es una simulación.

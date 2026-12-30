@@ -1,4 +1,5 @@
 import { verify } from '@node-rs/argon2'
+import { ensurePrimary } from '../wallets/ensurePrimary.ts'
 import { getDatabase } from '../../config/getDatabase.ts'
 import { hashSecret } from './hashSecret.ts'
 import { issueToken, tokenHash } from './sessionToken.ts'
@@ -11,9 +12,10 @@ export async function login(email: string, password: string) {
   const valid = await verify(user?.password_hash ?? await dummy, password)
   if (!valid || !user?.email_verified || user.status !== 'ACTIVE') return null
   const { token, expiresAt } = await issueToken(user.id)
-  await db.$transaction([
-    db.session.create({ data: { user_id: user.id, token_hash: tokenHash(token), expires_at: expiresAt } }),
-    db.user.update({ where: { id: user.id }, data: { last_login_at: new Date() } }),
-  ])
+  await db.$transaction(async tx => {
+    await ensurePrimary(tx, user.id)
+    await tx.session.create({ data: { user_id: user.id, token_hash: tokenHash(token), expires_at: expiresAt } })
+    await tx.user.update({ where: { id: user.id }, data: { last_login_at: new Date() } })
+  })
   return { token, expiresAt }
 }

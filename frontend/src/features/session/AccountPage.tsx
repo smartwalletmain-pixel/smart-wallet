@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../../components/Button'
 import { WalletLogo } from '../../components/WalletLogo'
+import { WalletPanel } from '../wallets/WalletPanel'
 import { sessionRequest } from '../../services/sessionRequest'
 import { useRequest } from '../registration/useRequest'
 
@@ -22,17 +23,18 @@ export function AccountPage({ token, onExit }: { token: string, onExit: () => vo
     void load()
     return () => { active = false }
   }, [token, onExit])
-  return <main className="auth"><section className="authBox">
+  return <main className="auth account"><section className="authBox">
     <WalletLogo />
     {user ? <>
       <h1>¡Hola, {user.first_name}!</h1>
       <p style={{ overflowWrap: 'anywhere' }}>{user.email}</p>
+      <WalletPanel token={token} />
     </> : failed ? <>
       <p role="alert">No pudimos cargar tu cuenta.</p>
       <Button variant="link" onClick={() => location.reload()}>Reintentar</Button>
     </> : <p role="status">Verificando sesión…</p>}
     {error && <p role="alert">No se pudo cerrar la sesión. Volvé a intentar.</p>}
-    <Button disabled={busy} onClick={() => run(async () => {
+    <Button variant="link" disabled={busy} onClick={() => run(async () => {
       await sessionRequest('logout', token)
       onExit()
     })}>Cerrar sesión</Button>
