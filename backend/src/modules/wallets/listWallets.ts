@@ -1,13 +1,7 @@
-import { getDatabase } from '../../config/getDatabase.ts'
+import { readPortfolio } from './readPortfolio.ts'
 
 export async function listWallets(userId: string) {
-  const db = getDatabase()
-  const [wallets, countries] = await db.$transaction([
-    db.wallet.findMany({ where: { user_id: userId }, orderBy: { created_at: 'asc' },
-      select: { id: true, status: true, currency_code: true, alias: true, cvu: true, balance: true,
-        rel_currency_code: { select: { name: true } } } }),
-    db.country.findMany({ orderBy: { name: 'asc' }, select: { code: true, name: true, currency_code: true } }),
-  ])
+  const { wallets, countries } = await readPortfolio(userId)
   const used = new Set(wallets.map(w => w.currency_code))
   return {
     wallets: wallets.filter(w => w.status === 'ACTIVE').map(w => ({
