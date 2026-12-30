@@ -1,0 +1,8 @@
+.totalCard { position: relative; isolation: isolate; overflow: hidden; padding: clamp(16px,4vw,28px); margin: 18px 0; border-radius: 26px; background: var(--navy); color: white }
+.totalCard::after { content: ""; position: absolute; z-index: -1; right: -62px; top: -66px; width: 220px; height: 220px; border-radius: 50%; border: 38px solid #6d4aff33 }
+.totalBar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: #c9cff5; font-weight: 600; font-size: 14px }
+.totalBar span { margin-right: auto }
+.totalBar select, .totalBar button { display: grid; place-items: center; color: white; background: #ffffff20; border: 0; border-radius: 24px; padding: 0 10px; min-height: 40px; cursor: pointer; font: inherit }
+.totalBar option { color: var(--navy); background: white }
+.totalCard output { display: block; margin: 10px 0; font-size: clamp(28px,7vw,44px); font-weight: 800; letter-spacing: -.025em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.totalCard small { display: block; color: #dce1ff; margin-top: 5px }
