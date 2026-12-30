@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../../components/Button'
 import { WalletLogo } from '../../components/WalletLogo'
 import { WalletPanel } from '../wallets/WalletPanel'
+import { RatePanel } from '../rates/RatePanel'
 import { sessionRequest } from '../../services/sessionRequest'
 import { useRequest } from '../registration/useRequest'
 
@@ -29,6 +30,7 @@ export function AccountPage({ token, onExit }: { token: string, onExit: () => vo
       <h1>¡Hola, {user.first_name}!</h1>
       <p style={{ overflowWrap: 'anywhere' }}>{user.email}</p>
       <WalletPanel token={token} />
+      <RatePanel token={token} />
     </> : failed ? <>
       <p role="alert">No pudimos cargar tu cuenta.</p>
       <Button variant="link" onClick={() => location.reload()}>Reintentar</Button>

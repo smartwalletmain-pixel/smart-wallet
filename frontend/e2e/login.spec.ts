@@ -11,6 +11,10 @@ test('ingreso, sesión privada y salida desde el celular', async ({ page }) => {
     return route.fulfill({ json: { first_name: 'Ivo', email: 'ivo@example.com' } })
   })
   await page.route('**/api/v1/auth/logout', route => route.fulfill({ status: 204 }))
+  await page.route('**/api/v1/rates/refresh', route => route.fulfill({ json: {
+    historical: true, source: { name: 'Frankfurter', website: 'https://frankfurter.dev/' },
+    quotes: [{ currency: 'ARS', date: '2025-01-05', rate: '1234.56' }],
+  } }))
   const wallets = [{ id: 'a', currency: 'ARS', name: 'Peso argentino', country: 'Argentina',
     balance: '1000.00', alias: 'sw.ar.demo', cvu: '0000000000000000000001' }]
   await page.route('**/api/v1/wallets', route => {
@@ -35,6 +39,9 @@ test('ingreso, sesión privada y salida desde el celular', async ({ page }) => {
   await submit.click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¡Hola, Ivo!')
   await expect(page.getByText('1.000,00')).toBeVisible()
+  await expect(page.getByText(/Las dos APIs/)).toBeVisible()
+  await expect(page.getByText('Actualizado el 05/01/2025')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Frankfurter' })).toBeVisible()
   await page.getByRole('button', { name: 'Datos', exact: true }).click()
   await expect(page.getByText('sw.ar.demo')).toBeVisible()
   await page.getByRole('button', { name: /Agregar/ }).click()
